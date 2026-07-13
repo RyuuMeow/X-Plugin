@@ -1,0 +1,8 @@
+{
+  "plugin_id": "x",
+  "display_name": "X",
+  "version": "0.1.0",
+  "description": "Download media from X posts and user Media pages.",
+  "entrypoint": "plugin.py:Plugin",
+  "manifest": "site.json"
+}

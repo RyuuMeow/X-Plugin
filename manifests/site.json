@@ -1,0 +1,78 @@
+{
+  "site_id": "x",
+  "display_name": "X",
+  "domains": ["x.com", "www.x.com", "twitter.com", "www.twitter.com"],
+  "browser_auth": {
+    "login_url": "https://x.com/i/flow/login",
+    "cookie_domains": ["x.com", "twitter.com"],
+    "required_cookies": ["auth_token", "ct0"]
+  },
+  "url_rules": [
+    {
+      "name": "post",
+      "pattern": "^https://(?:www\\.)?(?:x|twitter)\\.com/(?P<username>[A-Za-z0-9_]{1,15})/status/(?P<post_id>[0-9]+)(?:[/?#].*)?$",
+      "input_kind": "single",
+      "operation": "post"
+    },
+    {
+      "name": "user_media",
+      "pattern": "^https://(?:www\\.)?(?:x|twitter)\\.com/(?P<username>[A-Za-z0-9_]{1,15})/media/?(?:[?#].*)?$",
+      "input_kind": "batch",
+      "operation": "user_media"
+    },
+    {
+      "name": "user_tweets",
+      "pattern": "^https://(?:www\\.)?(?:x|twitter)\\.com/(?!i/|settings\\b|explore\\b|notifications\\b|messages\\b|home\\b|search\\b|signup\\b|logout\\b|tos\\b|privacy\\b)(?P<username>[A-Za-z0-9_]{1,15})/?(?:[?#].*)?$",
+      "input_kind": "batch",
+      "operation": "user_tweets"
+    }
+  ],
+  "operations": {
+    "post": {"requires_live_network_confirmation": true, "params": {}},
+    "user_media": {
+      "requires_live_network_confirmation": true,
+      "params": {
+        "page": {"type": "integer", "default": 1, "min": 1, "visible": false},
+        "page_size": {"type": "integer", "default": 20, "min": 1, "max": 100},
+        "cursor": {"type": "string", "default": "", "visible": false}
+      }
+    },
+    "user_tweets": {
+      "requires_live_network_confirmation": true,
+      "params": {
+        "page": {"type": "integer", "default": 1, "min": 1, "visible": false},
+        "page_size": {"type": "integer", "default": 20, "min": 1, "max": 100},
+        "cursor": {"type": "string", "default": "", "visible": false}
+      }
+    }
+  },
+  "output": {
+    "fields": ["author_name", "username", "post_id"],
+    "default_folder_template": "{author_name}/{post_id}-{title}"
+  },
+  "network": {
+    "max_concurrency": 1,
+    "min_interval_seconds": 1.5,
+    "retryable_status_codes": [429, 503],
+    "max_attempts": 4,
+    "max_backoff_seconds": 300.0
+  },
+  "settings": {
+    "http.user_agent": {
+      "type": "string",
+      "default": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+    },
+    "http.timeout_seconds": {"type": "number", "default": 30.0, "min": 1.0, "max": 120.0},
+    "api.user_media_query_id": {
+      "type": "string",
+      "default": "",
+      "description": "GraphQL query ID for UserMedia endpoint. Auto-discovered from page JS when empty."
+    },
+    "api.user_tweets_query_id": {
+      "type": "string",
+      "default": "",
+      "description": "GraphQL query ID for UserTweets endpoint. Auto-discovered from page JS when empty."
+    }
+  },
+  "secrets": {}
+}
